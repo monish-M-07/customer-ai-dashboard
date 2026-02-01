@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer AI Dashboard - Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="home">
+    <!-- Animated particles background -->
+    <div class="particles-bg"></div>
+    
+    <div class="container">
+        <!-- New logo/icon element -->
+        <div class="logo-icon">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="url(#grad1)" stroke-width="3"/>
+                <circle cx="50" cy="50" r="35" fill="none" stroke="url(#grad2)" stroke-width="2"/>
+                <path d="M 50 20 L 50 50 L 70 50" stroke="#00ffcc" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <defs>
+                    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#00c6ff;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#0072ff;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#00ffcc;stop-opacity:0.6" />
+                        <stop offset="100%" style="stop-color:#00c6ff;stop-opacity:0.6" />
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <h1>Welcome to Customer AI Dashboard</h1>
+        
+        <!-- New tagline -->
+        <p class="tagline">Unlock powerful insights with AI-driven customer analytics</p>
+        
+        <!-- Enhanced feature cards -->
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Visual Analytics</h3>
+                <p>Interactive dashboards with real-time clustering visualization</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Smart Predictions</h3>
+                <p>AI-powered spending score forecasting for customer behavior</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Insights</h3>
+                <p>Quick analysis and actionable recommendations</p>
+            </div>
+        </div>
+
+        <!-- Original navigation links (preserved) -->
+        <div class="home-links">
+            <a href="/dashboard" class="nav-btn primary">
+                <span class="btn-text">Go to Dashboard</span>
+                <span class="btn-icon">→</span>
+            </a>
+            <a href="/predict" class="nav-btn secondary">
+                <span class="btn-text">Go to Prediction Page</span>
+                <span class="btn-icon">→</span>
+            </a>
+        </div>
+
+        <!-- New stats section -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" data-target="10000">0</div>
+                <div class="stat-label">Customers Analyzed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="95">0</div>
+                <div class="stat-label">% Accuracy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="24">0</div>
+                <div class="stat-label">Hours Saved/Week</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animated counter for stats
+        function animateCounter(element) {
+            const target = parseInt(element.getAttribute('data-target'));
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current).toLocaleString();
+                }
+            }, 16);
+        }
+
+        // Trigger counter animation on load
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.stat-number').forEach(animateCounter);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Spending Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="predict">
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">🤖</span>
+                <span class="brand-text">Customer AI</span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/predict" class="nav-link active">Predictions</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="predict-wrapper">
+        <div class="container predict-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>Advanced Customer Spending Prediction</h1>
+                <p class="subtitle">Using ML with Feature Engineering & GridSearchCV</p>
+            </div>
+
+            <!-- Main prediction layout -->
+            <div class="prediction-layout">
+                <!-- Left side - Form -->
+                <div class="form-section">
+                    <div class="form-card">
+                        <h2>Customer Information</h2>
+                        
+                        <form method="POST" id="predictionForm">
+                            <!-- GENDER FIELD (NEW!) -->
+                            <div class="form-group">
+                                <label for="gender">
+                                    <span class="label-icon">⚧</span>
+                                    Gender
+                                </label>
+                                <select 
+                                    id="gender" 
+                                    name="gender" 
+                                    required 
+                                    class="form-input"
+                                    style="cursor: pointer;">
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                                <span class="input-hint">Required for accurate prediction</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="age">
+                                    <span class="label-icon">👤</span>
+                                    Age
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="age" 
+                                    name="age" 
+                                    required 
+                                    min="18" 
+                                    max="100"
+                                    placeholder="Enter age (18-100)"
+                                    class="form-input">
+                                <span class="input-hint">Customer's age in years</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="income">
+                                    <span class="label-icon">💵</span>
+                                    Annual Income
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="income" 
+                                    name="income" 
+                                    required 
+                                    min="0"
+                                    placeholder="Enter annual income"
+                                    class="form-input">
+                                <span class="input-hint">In thousands (k$), e.g., 50 for $50,000</span>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="submit-btn">
+                                    <span class="btn-icon">🔮</span>
+                                    <span class="btn-text">Generate Prediction</span>
+                                </button>
+                                <button type="reset" class="reset-btn">
+                                    Clear Form
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Info cards below form -->
+                    <div class="info-cards">
+                        <div class="info-card">
+                            <div class="info-icon">⚡</div>
+                            <div class="info-text">
+                                <strong>Advanced ML Model</strong>
+                                <span>GridSearchCV Optimized</span>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">🎯</div>
+                            <div class="info-text">
+                                <strong>Feature Engineering</strong>
+                                <span>Income/Age Ratio + Age²</span>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">📊</div>
+                            <div class="info-text">
+                                <strong>5 Features Used</strong>
+                                <span>Gender + Age + Income + Ratios</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right side - Results -->
+                <div class="results-section">
+                    {% if result %}
+                        {% if result is string and 'Error' in result %}
+                            <!-- Error Display -->
+                            <div class="result-card" style="border-color: #ff6b9d;">
+                                <div class="result-header">
+                                    <div class="result-icon" style="background: linear-gradient(135deg, #ff6b9d, #c471ed);">❌</div>
+                                    <h3>Prediction Error</h3>
+                                </div>
+                                <div class="result-analysis">
+                                    <p style="text-align: center; color: #ff6b9d;">{{ result }}</p>
+                                    <div style="margin-top: 20px; padding: 15px; background: rgba(255,107,157,0.1); border-radius: 8px;">
+                                        <h4 style="margin-bottom: 10px;">To fix this:</h4>
+                                        <ol style="padding-left: 20px;">
+                                            <li>Run: <code>python IMPROVED_train_model.py</code></li>
+                                            <li>Wait for GridSearchCV training (~2-3 min)</li>
+                                            <li>Restart the Flask app</li>
+                                            <li>Try prediction again</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <!-- Success Display -->
+                            <div class="result-card success">
+                                <div class="result-header">
+                                    <div class="result-icon">✓</div>
+                                    <h3>Prediction Complete</h3>
+                                </div>
+                                
+                                <div class="result-score">
+                                    <div class="score-label">Predicted Spending Score</div>
+                                    <div class="score-value">{{ result }}</div>
+                                    <div class="score-range">Range: 1-100</div>
+                                </div>
+
+                                <!-- Model Info Display -->
+                                {% if model_info %}
+                                <div style="background: rgba(0,198,255,0.1); padding: 12px; border-radius: 8px; margin: 15px 0; font-size: 13px;">
+                                    <strong>🤖 Model Used:</strong> RandomForest ({{ model_info.n_estimators }} trees, depth={{ model_info.max_depth }})<br>
+                                    <strong>📊 Features:</strong> {{ model_info.features_used|join(', ') }}
+                                </div>
+                                {% endif %}
+
+                                <div class="result-analysis">
+                                    <h4>Score Analysis</h4>
+                                    {% if result|float >= 75 %}
+                                        <div class="analysis-item high-value">
+                                            <span class="analysis-badge">HIGH VALUE CUSTOMER</span>
+                                            <p><strong>Spending Score: {{ result }}</strong></p>
+                                            <p>This customer shows high spending potential. Recommended for:</p>
+                                            <ul style="margin-top: 10px; padding-left: 20px;">
+                                                <li>Premium product offerings</li>
+                                                <li>VIP membership programs</li>
+                                                <li>Exclusive deals and early access</li>
+                                                <li>Personalized luxury recommendations</li>
+                                            </ul>
+                                        </div>
+                                    {% elif result|float >= 50 %}
+                                        <div class="analysis-item medium-value">
+                                            <span class="analysis-badge">MEDIUM VALUE CUSTOMER</span>
+                                            <p><strong>Spending Score: {{ result }}</strong></p>
+                                            <p>Moderate spending potential. Recommended for:</p>
+                                            <ul style="margin-top: 10px; padding-left: 20px;">
+                                                <li>Regular promotions and discounts</li>
+                                                <li>Loyalty program enrollment</li>
+                                                <li>Product bundle offers</li>
+                                                <li>Seasonal campaigns</li>
+                                            </ul>
+                                        </div>
+                                    {% else %}
+                                        <div class="analysis-item low-value">
+                                            <span class="analysis-badge">BUDGET CONSCIOUS CUSTOMER</span>
+                                            <p><strong>Spending Score: {{ result }}</strong></p>
+                                            <p>Conservative spender. Recommended for:</p>
+                                            <ul style="margin-top: 10px; padding-left: 20px;">
+                                                <li>Value-oriented marketing</li>
+                                                <li>Seasonal sales campaigns</li>
+                                                <li>Budget-friendly product lines</li>
+                                                <li>Cost-saving bundles</li>
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Cluster Information -->
+                                {% if cluster_info %}
+                                <div class="result-analysis" style="margin-top: 20px;">
+                                    <h4>🎯 Cluster Assignment</h4>
+                                    <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; margin-top: 10px;">
+                                        <p><strong>Assigned to Cluster {{ cluster_info.cluster_id }}</strong></p>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px;">
+                                            <div>
+                                                <p style="color: rgba(255,255,255,0.7); font-size: 12px;">Cluster Size</p>
+                                                <p style="font-size: 18px; font-weight: bold;">{{ cluster_info.size }} customers</p>
+                                            </div>
+                                            <div>
+                                                <p style="color: rgba(255,255,255,0.7); font-size: 12px;">Avg Income</p>
+                                                <p style="font-size: 18px; font-weight: bold;">${{ cluster_info.avg_income }}k</p>
+                                            </div>
+                                            <div>
+                                                <p style="color: rgba(255,255,255,0.7); font-size: 12px;">Avg Spending</p>
+                                                <p style="font-size: 18px; font-weight: bold;">{{ cluster_info.avg_spending }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                <div class="result-actions">
+                                    <button class="action-btn primary" onclick="window.print()">📄 Print Report</button>
+                                    <button class="action-btn secondary" onclick="window.location.href='/predict'">🔄 New Prediction</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <!-- Placeholder when no prediction yet -->
+                        <div class="result-placeholder">
+                            <div class="placeholder-icon">🎯</div>
+                            <h3>Ready for Advanced Prediction</h3>
+                            <p>Fill in the customer information on the left (including <strong>Gender</strong>) and click "Generate Prediction".</p>
+                            
+                            <div class="example-section">
+                                <h4>Example Input:</h4>
+                                <div class="example-data">
+                                    <div class="example-row">
+                                        <span class="example-label">Gender:</span>
+                                        <span class="example-value">Female</span>
+                                    </div>
+                                    <div class="example-row">
+                                        <span class="example-label">Age:</span>
+                                        <span class="example-value">28 years</span>
+                                    </div>
+                                    <div class="example-row">
+                                        <span class="example-label">Income:</span>
+                                        <span class="example-value">65 (means $65,000)</span>
+                                    </div>
+                                    <div class="example-row">
+                                        <span class="example-label">Predicted Score:</span>
+                                        <span class="example-value">~64.3 ✨</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- How it works section -->
+            <div class="how-it-works">
+                <h3>🤖 Advanced ML Pipeline</h3>
+                <div class="steps-grid">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Input & Encoding</h4>
+                            <p>Gender encoded (Male/Female → 0/1) + Age + Income</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Feature Engineering</h4>
+                            <p>Creates Income/Age ratio and Age² for better accuracy</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>StandardScaler</h4>
+                            <p>Normalizes features for optimal performance</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h4>RandomForest</h4>
+                            <p>Ensemble of 100-200 decision trees (GridSearchCV optimized)</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 20px; background: rgba(0,198,255,0.1); border-radius: 12px; border-left: 4px solid #00c6ff;">
+                    <h4 style="margin-bottom: 10px;">📊 Advanced Model Features</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div>
+                            <strong>Input Features (5):</strong>
+                            <ul style="padding-left: 20px; margin-top: 5px; line-height: 1.6;">
+                                <li>Gender (encoded)</li>
+                                <li>Age</li>
+                                <li>Annual Income (k$)</li>
+                                <li>Income/Age Ratio 📐</li>
+                                <li>Age² 📊</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong>Model Pipeline:</strong>
+                            <ul style="padding-left: 20px; margin-top: 5px; line-height: 1.6;">
+                                <li>StandardScaler (normalization)</li>
+                                <li>RandomForestRegressor</li>
+                                <li>GridSearchCV (hyperparameter tuning)</li>
+                                <li>5-Fold Cross-Validation</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(0,198,255,0.3);">
+                        <strong>🎯 Why this is better:</strong>
+                        <p style="margin-top: 8px; line-height: 1.6;">
+                            Gender affects spending patterns • Feature engineering captures non-linear relationships • 
+                            StandardScaler ensures balanced feature importance • GridSearchCV finds optimal parameters • 
+                            Result: Higher accuracy and better predictions!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form validation and enhancement
+        const form = document.getElementById('predictionForm');
+        const genderInput = document.getElementById('gender');
+        const ageInput = document.getElementById('age');
+        const incomeInput = document.getElementById('income');
+
+        // Gender selection styling
+        genderInput.addEventListener('change', function() {
+            if (this.value) {
+                this.style.color = '#fff';
+            }
+        });
+
+        // Add thousand separators to income input
+        incomeInput.addEventListener('input', function(e) {
+            let value = this.value.replace(/,/g, '');
+            if (!isNaN(value) && value !== '') {
+                if (parseInt(value) >= 1000) {
+                    this.value = parseInt(value).toLocaleString();
+                }
+            }
+        });
+
+        // Remove formatting before form submission
+        form.addEventListener('submit', function(e) {
+            incomeInput.value = incomeInput.value.replace(/,/g, '');
+        });
+
+        // Add visual feedback for inputs
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            input.addEventListener('blur', function() {
+                this.parentElement.classList.remove('focused');
+            });
+        });
+
+        // Form validation
+        form.addEventListener('submit', function(e) {
+            const gender = genderInput.value;
+            const age = parseInt(ageInput.value);
+            const income = parseInt(incomeInput.value.replace(/,/g, ''));
+
+            if (!gender) {
+                e.preventDefault();
+                alert('Please select a gender');
+                return false;
+            }
+
+            if (age < 18 || age > 100) {
+                e.preventDefault();
+                alert('Please enter a valid age between 18 and 100');
+                return false;
+            }
+
+            if (income < 0) {
+                e.preventDefault();
+                alert('Please enter a valid income (0 or greater)');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>

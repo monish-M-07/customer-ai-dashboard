@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard">
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">🤖</span>
+                <span class="brand-text">Customer AI</span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/dashboard" class="nav-link active">Dashboard</a>
+                <a href="/predict" class="nav-link">Predictions</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <div class="container dashboard-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>Customer Analysis Dashboard</h1>
+                <p class="subtitle">Real-time clustering and behavioral insights from YOUR data</p>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label for="timeRange">Time Range:</label>
+                    <select id="timeRange" class="control-select">
+                        <option value="7">Last 7 Days</option>
+                        <option value="30" selected>Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="365">Last Year</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="cluster">Cluster Filter:</label>
+                    <select id="cluster" class="control-select">
+                        <option value="all" selected>All Clusters</option>
+                        <option value="0">Cluster 0</option>
+                        <option value="1">Cluster 1</option>
+                        <option value="2">Cluster 2</option>
+                        <option value="3">Cluster 3</option>
+                        <option value="4">Cluster 4</option>
+                    </select>
+                </div>
+                <button class="refresh-btn" onclick="location.reload()">
+                    <span>🔄</span> Refresh Data
+                </button>
+            </div>
+
+            <!-- Metrics Cards - NOW WITH REAL DATA! -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon blue">👥</div>
+                    <div class="metric-content">
+                        <div class="metric-value">{{ stats.total_customers }}</div>
+                        <div class="metric-label">Total Customers</div>
+                        <div class="metric-change positive">{{ stats.customer_change }}</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon green">💰</div>
+                    <div class="metric-content">
+                        <div class="metric-value">${{ stats.avg_income }}K</div>
+                        <div class="metric-label">Avg. Annual Income</div>
+                        <div class="metric-change positive">{{ stats.income_change }}</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon purple">⭐</div>
+                    <div class="metric-content">
+                        <div class="metric-value">{{ stats.avg_spending }}</div>
+                        <div class="metric-label">Avg. Spending Score</div>
+                        <div class="metric-change negative">{{ stats.spending_change }}</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon orange">📈</div>
+                    <div class="metric-content">
+                        <div class="metric-value">{{ stats.num_clusters }}</div>
+                        <div class="metric-label">Active Clusters</div>
+                        <div class="metric-change neutral">{{ stats.cluster_change }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualizations - FROM YOUR DATA -->
+            <div class="visualizations-section">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h2>Customer Clustering Analysis</h2>
+                        <div class="chart-actions">
+                            <button class="chart-btn" title="Download" onclick="downloadImage('cluster_scatter.png')">📥</button>
+                            <button class="chart-btn" title="Fullscreen">⛶</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <img src="{{ url_for('static', filename='plots/cluster_scatter.png') }}?t={{ range(1, 10000) | random }}" 
+                             class="dashboard-img" alt="Cluster Scatter Plot">
+                    </div>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-dot" style="background: green;"></span> Cluster 0</span>
+                        <span class="legend-item"><span class="legend-dot" style="background: red;"></span> Cluster 1</span>
+                        <span class="legend-item"><span class="legend-dot" style="background: yellow;"></span> Cluster 2</span>
+                        <span class="legend-item"><span class="legend-dot" style="background: blue;"></span> Cluster 3</span>
+                        <span class="legend-item"><span class="legend-dot" style="background: magenta;"></span> Cluster 4</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h2>Customer Distribution by Cluster</h2>
+                        <div class="chart-actions">
+                            <button class="chart-btn" title="Download" onclick="downloadImage('other_plot.png')">📥</button>
+                            <button class="chart-btn" title="Fullscreen">⛶</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <img src="{{ url_for('static', filename='plots/other_plot.png') }}?t={{ range(1, 10000) | random }}" 
+                             class="dashboard-img" alt="Distribution Plot">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insights Panel - WITH REAL DATA -->
+            <div class="insights-panel">
+                <h3>📊 Key Insights from Your Data</h3>
+                <ul class="insights-list">
+                    {% for insight in insights[:3] %}
+                    <li class="insight-item">
+                        <span class="insight-badge {{ insight.priority.lower() }}">{{ insight.priority }}</span>
+                        Cluster {{ insight.cluster_id }}: {{ insight.type }} - 
+                        {{ insight.count }} customers with avg income ${{ insight.avg_income }}k 
+                        and avg spending score {{ insight.avg_spending }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Data Summary Table -->
+            <div class="insights-panel" style="margin-top: 20px;">
+                <h3>📋 Cluster Summary</h3>
+                <table style="width: 100%; margin-top: 20px; color: white;">
+                    <thead>
+                        <tr style="background: rgba(255,255,255,0.1);">
+                            <th style="padding: 10px; text-align: left;">Cluster</th>
+                            <th style="padding: 10px; text-align: center;">Customers</th>
+                            <th style="padding: 10px; text-align: center;">Avg Income</th>
+                            <th style="padding: 10px; text-align: center;">Avg Spending</th>
+                            <th style="padding: 10px; text-align: left;">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for insight in insights %}
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 10px;"><strong>Cluster {{ insight.cluster_id }}</strong></td>
+                            <td style="padding: 10px; text-align: center;">{{ insight.count }}</td>
+                            <td style="padding: 10px; text-align: center;">${{ insight.avg_income }}k</td>
+                            <td style="padding: 10px; text-align: center;">{{ insight.avg_spending }}</td>
+                            <td style="padding: 10px;">{{ insight.type }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Refresh button functionality
+        document.querySelector('.refresh-btn').addEventListener('click', function() {
+            this.classList.add('spinning');
+            setTimeout(() => {
+                this.classList.remove('spinning');
+            }, 1500);
+        });
+
+        // Fullscreen functionality
+        document.querySelectorAll('.chart-btn[title="Fullscreen"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const chartWrapper = this.closest('.chart-container').querySelector('.chart-wrapper');
+                if (chartWrapper.requestFullscreen) {
+                    chartWrapper.requestFullscreen();
+                }
+            });
+        });
+
+        // Download image functionality
+        function downloadImage(filename) {
+            const link = document.createElement('a');
+            link.href = '/static/plots/' + filename;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Add animation class
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.metric-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.animation = 'fadeInUp 0.5s ease forwards';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
